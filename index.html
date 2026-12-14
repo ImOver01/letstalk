@@ -328,7 +328,7 @@ const err = t => { $('homeErr').textContent = t; };
 
 async function busy(btn, label, fn) {
   const old = btn.textContent; btn.disabled = true; $('join').disabled = $('create').disabled = true; btn.textContent = label;
-  try { await fn(); } catch (e) { err('Não foi possível conectar. Tente novamente.'); }
+  try { await fn(); } catch (e) { err('Não foi possível conectar (' + ((e && (e.code || e.message)) || 'erro') + ').'); }
   $('join').disabled = $('create').disabled = false; btn.textContent = old;
 }
 
@@ -342,7 +342,7 @@ async function checkOwner(room) {
 $('join').onclick = () => busy($('join'), 'Verificando…', async () => {
   const v = $('code').value;
   if (v.length !== LEN) return err('A senha tem ' + LEN + ' caracteres.');
-  if (!await wait()) return err('Serviço de chat indisponível agora.');
+  if (!await wait()) return err('Serviço de chat indisponível: ' + (window.fbError || 'sem resposta do Firebase'));
   await derive(v);
   const snap = await db.doc('chats/' + roomId).get();
   if (!snap.exists) { key = null; roomId = ''; return err('Nenhum chat encontrado com essa senha.'); }
@@ -352,7 +352,7 @@ $('join').onclick = () => busy($('join'), 'Verificando…', async () => {
 });
 
 $('create').onclick = () => busy($('create'), 'Criando…', async () => {
-  if (!await wait()) return err('Serviço de chat indisponível agora.');
+  if (!await wait()) return err('Serviço de chat indisponível: ' + (window.fbError || 'sem resposta do Firebase'));
   let c;
   for (let i = 0; i < 8; i++) { c = genCode(); await derive(c); if (!(await db.doc('chats/' + roomId).get()).exists) break; }
   const token = hex(rnd(16)); let uid = null;
@@ -588,10 +588,10 @@ async function sendImage(file) {
 /* ================== CONFIGURAÇÃO DO FIREBASE ==================
    Cole aqui os dados do seu app web (Configurações do projeto > Seus apps). */
 const FIREBASE_CONFIG = {
-  apiKey: "COLE_AQUI",
-  authDomain: "SEU-PROJETO.firebaseapp.com",
-  projectId: "SEU-PROJETO",
-  appId: "COLE_AQUI"
+  apiKey: "AIzaSyCQ8royF_9h2-cJwyGqCwp5XxREh3Vb358",
+  authDomain: "letstalk-f3203.firebaseapp.com",
+  projectId: "letstalk-f3203",
+  appId: "1:819813176445:web:9f31a1cc66d3d63d59cd14"
 };
 /* ============================================================== */
 const V = "10.12.2", G = "https://www.gstatic.com/firebasejs/" + V;
@@ -625,7 +625,11 @@ try {
     db: { doc: D, collection: p => Q(F.collection(fs, p)) },
     user: { id: async () => auth.currentUser ? auth.currentUser.uid : null }
   });
-} catch (e) { console.error("Firebase não configurado ou indisponível:", e); }
+} catch (e) {
+  console.error("Firebase não configurado ou indisponível:", e);
+  window.fbError = (e && (e.code || e.message)) || String(e);
+  const h = document.getElementById("homeErr"); if (h) h.textContent = "Falha ao conectar ao Firebase: " + window.fbError;
+}
 </script>
 </body>
 </html>
