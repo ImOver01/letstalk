@@ -448,7 +448,7 @@ function render(list) {
 }
 
 let lastTouch = 0;
-async function touch() {
+async function touchRoom() {
   const n = Date.now(); if (n - lastTouch < 600000) return; lastTouch = n;
   try { await db.doc(base()).update({ lastActivity: n }); } catch {}
 }
@@ -456,7 +456,7 @@ async function sendPayload(p) {
   if (ended) return;
   const rec = await seal({ cid: me, name: username, ...p }); rec.ts = Date.now();
   await db.collection(base() + '/messages').add(rec);
-  touch();
+  touchRoom();
 }
 const ta = $('text');
 ta.addEventListener('input', () => {
