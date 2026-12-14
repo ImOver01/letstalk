@@ -584,9 +584,9 @@ async function sendImage(file) {
   }
 }
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-app-compat.js" onerror="(window.fbMissing=window.fbMissing||[]).push('firebase-app-compat.js')"></script>
+<script src="firebase-auth-compat.js" onerror="(window.fbMissing=window.fbMissing||[]).push('firebase-auth-compat.js')"></script>
+<script src="firebase-firestore-compat.js" onerror="(window.fbMissing=window.fbMissing||[]).push('firebase-firestore-compat.js')"></script>
 <script>
 /* ================== CONFIGURAÇÃO DO FIREBASE ==================
    Cole aqui os dados do seu app web (Configurações do projeto > Seus apps). */
@@ -600,7 +600,7 @@ const FIREBASE_CONFIG = {
 (async () => {
   try {
     if (typeof firebase === "undefined" || !firebase.firestore || !firebase.auth)
-      throw new Error("scripts-do-firebase-nao-carregaram (gstatic.com)");
+      throw new Error(window.fbMissing ? "arquivos-nao-encontrados-no-site: " + window.fbMissing.join(", ") : "scripts-do-firebase-nao-carregaram");
     const app = firebase.initializeApp(FIREBASE_CONFIG);
     const auth = firebase.auth(), fs = firebase.firestore();
     await auth.signInAnonymously();

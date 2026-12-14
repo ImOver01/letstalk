@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function roomOf(r) { return get(/databases/$(database)/documents/chats/$(r)).data; }
+    function expired(d) { return d.lastActivity < request.time.toMillis() - 259200000; } // 3 dias
+
+    match /chats/{r} {
+      // Só abre a sala quem conhece o identificador (derivado da senha); ninguém lista as salas.
+      allow get: if signedIn();
+      allow list: if false;
+
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.lastActivity is number;
+
+      // Qualquer participante só pode renovar "lastActivity" (e nunca para o passado ou para o futuro distante).
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastActivity'])
+        && request.resource.data.lastActivity >= resource.data.lastActivity
+        && request.resource.data.lastActivity <= request.time.toMillis() + 60000;
+
+      // Apaga: só o criador, ou qualquer um se a sala estiver inativa há mais de 3 dias.
+      allow delete: if signedIn()
+        && (resource.data.ownerUid == request.auth.uid || expired(resource.data));
+
+      match /{col}/{d} {
+        allow read, create, update: if signedIn();
+        allow delete: if signedIn()
+          && (roomOf(r).ownerUid == request.auth.uid || expired(roomOf(r)));
+      }
+    }
+  }
+}
