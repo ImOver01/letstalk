@@ -584,7 +584,10 @@ async function sendImage(file) {
   }
 }
 </script>
-<script type="module">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
 /* ================== CONFIGURAÇÃO DO FIREBASE ==================
    Cole aqui os dados do seu app web (Configurações do projeto > Seus apps). */
 const FIREBASE_CONFIG = {
@@ -594,42 +597,46 @@ const FIREBASE_CONFIG = {
   appId: "1:819813176445:web:9f31a1cc66d3d63d59cd14"
 };
 /* ============================================================== */
-const V = "10.12.2", G = "https://www.gstatic.com/firebasejs/" + V;
-try {
-  const { initializeApp } = await import(G + "/firebase-app.js");
-  const { getAuth, signInAnonymously } = await import(G + "/firebase-auth.js");
-  const F = await import(G + "/firebase-firestore.js");
-  const app = initializeApp(FIREBASE_CONFIG), auth = getAuth(app), fs = F.getFirestore(app);
-  await signInAnonymously(auth);
+(async () => {
+  try {
+    if (typeof firebase === "undefined" || !firebase.firestore || !firebase.auth)
+      throw new Error("scripts-do-firebase-nao-carregaram (gstatic.com)");
+    const app = firebase.initializeApp(FIREBASE_CONFIG);
+    const auth = firebase.auth(), fs = firebase.firestore();
+    await auth.signInAnonymously();
 
-  const sd = s => ({ exists: s.exists(), id: s.id, data: () => s.data() });
-  const sq = s => ({ size: s.size, docs: s.docs.map(d => ({ id: d.id, data: () => d.data() })) });
-  const D = path => {
-    const r = F.doc(fs, path);
-    return {
-      get: async () => sd(await F.getDoc(r)),
-      set: d => F.setDoc(r, d),
-      update: d => F.updateDoc(r, d),
-      delete: () => F.deleteDoc(r),
-      onSnapshot: (cb, er) => F.onSnapshot(r, s => cb(sd(s)), er)
+    const sd = s => ({ exists: s.exists, id: s.id, data: () => s.data() });
+    const sq = s => ({ size: s.size, docs: s.docs.map(d => ({ id: d.id, data: () => d.data() })) });
+    const D = path => {
+      const r = fs.doc(path);
+      return {
+        get: async () => sd(await r.get()),
+        set: d => r.set(d),
+        update: d => r.update(d),
+        delete: () => r.delete(),
+        onSnapshot: (cb, er) => r.onSnapshot(s => cb(sd(s)), er)
+      };
     };
-  };
-  const Q = (c, qs = []) => ({
-    orderBy: (f, d) => Q(c, [...qs, F.orderBy(f, d)]),
-    limit: n => Q(c, [...qs, F.limit(n)]),
-    get: async () => sq(await F.getDocs(F.query(c, ...qs))),
-    onSnapshot: (cb, er) => F.onSnapshot(F.query(c, ...qs), s => cb(sq(s)), er),
-    add: d => F.addDoc(c, d)
-  });
-  window.fbResolve({
-    db: { doc: D, collection: p => Q(F.collection(fs, p)) },
-    user: { id: async () => auth.currentUser ? auth.currentUser.uid : null }
-  });
-} catch (e) {
-  console.error("Firebase não configurado ou indisponível:", e);
-  window.fbError = (e && (e.code || e.message)) || String(e);
-  const h = document.getElementById("homeErr"); if (h) h.textContent = "Falha ao conectar ao Firebase: " + window.fbError;
-}
+    const Q = (c, ops = []) => {
+      const build = () => ops.reduce((q, [m, ...a]) => q[m](...a), c);
+      return {
+        orderBy: (f, d) => Q(c, [...ops, ["orderBy", f, d]]),
+        limit: n => Q(c, [...ops, ["limit", n]]),
+        get: async () => sq(await build().get()),
+        onSnapshot: (cb, er) => build().onSnapshot(s => cb(sq(s)), er),
+        add: d => c.add(d)
+      };
+    };
+    window.fbResolve({
+      db: { doc: D, collection: p => Q(fs.collection(p)) },
+      user: { id: async () => auth.currentUser ? auth.currentUser.uid : null }
+    });
+  } catch (e) {
+    console.error("Firebase não configurado ou indisponível:", e);
+    window.fbError = (e && (e.code || e.message)) || String(e);
+    const h = document.getElementById("homeErr"); if (h) h.textContent = "Falha ao conectar ao Firebase: " + window.fbError;
+  }
+})();
 </script>
 </body>
 </html>
