@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LetsTalk</title>
+<link id="fav" rel="icon" href="data:,">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 :root{
@@ -196,6 +197,45 @@ textarea::placeholder{color:var(--faint)}
 :root[data-theme="light"] .theme-btn .t-sun{display:none}
 :root[data-theme="light"] .theme-btn .t-moon{display:block}
 .theme-btn.float{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:5}
+.alert-btn{color:var(--danger)}
+.alert-btn:hover{background:rgba(255,84,104,.14);color:var(--danger)}
+.m .bub.alert{background:linear-gradient(135deg,#ff5468,#e0314b);color:#fff;border-color:transparent;font-weight:600}
+.eye{display:inline-flex;vertical-align:-2px;margin-left:5px}
+#count{cursor:pointer}
+#count:hover{color:var(--muted);text-decoration:underline}
+.mlist{max-height:50vh;overflow-y:auto;margin:0 0 18px;text-align:left}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px}
+.mrow:hover{background:var(--surface-2)}
+.mname{flex:1;overflow-wrap:anywhere}
+.mdot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--faint)}
+.mdot.on{background:#5de6a8;box-shadow:0 0 8px #5de6a8}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.m{position:relative}
+.rbtn{position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 4px);width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--surface-2);color:var(--muted);font-size:14px;cursor:pointer;opacity:0;transition:.15s}
+.m.me .rbtn{left:auto;right:calc(100% + 4px)}
+.m:hover .rbtn{opacity:1}
+@media(hover:none){.rbtn{opacity:.5}}
+.quote{display:block;white-space:normal;border-left:3px solid var(--accent);background:rgba(127,127,160,.16);border-radius:8px;padding:5px 8px;margin:0 0 5px;font-size:13px;cursor:pointer;overflow:hidden}
+.quote b{display:block;font-size:12px;color:var(--accent)}
+.quote span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.me .quote{border-left-color:var(--accent-ink);background:rgba(255,255,255,.22)}
+.me .quote b{color:var(--accent-ink)}
+.m.flash .bub{outline:2px solid var(--accent);outline-offset:2px}
+.replybar,.pend{display:none;align-items:center;gap:10px;margin:0 0 8px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font-size:13px}
+.replybar{border-left:3px solid var(--accent)}
+.replybar.on,.pend.on{display:flex}
+.rq{flex:1;min-width:0}
+.rq b{display:block;color:var(--accent);font-size:12px}
+.rq span{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pend img{width:44px;height:44px;border-radius:10px;object-fit:cover}
+.pend span{flex:1;color:var(--muted)}
+.replybar button,.pend button{background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer}
+.m .bub.sticker{background:none;border:0;padding:0;color:var(--muted)}
+.stk-img{display:block;width:150px;height:150px;object-fit:contain}
+.bub.sticker .meta{margin:2px 4px 0 0}
+.egrid.stk{grid-template-columns:repeat(3,1fr);gap:6px}
+.egrid.stk button{aspect-ratio:1;padding:4px;border-radius:14px;background:var(--surface-2)}
+.egrid.stk img{width:100%;height:100%;object-fit:contain}
 </style>
 </head>
 <body>
@@ -244,11 +284,16 @@ textarea::placeholder{color:var(--faint)}
       <button id="pickGallery"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 9"/></svg> Galeria</button>
       <button id="pickCamera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg> Câmera</button>
     </div>
+    <div id="replyBar" class="replybar"><div class="rq"><b id="rbName"></b><span id="rbText"></span></div><button id="rbX" aria-label="Cancelar resposta">✕</button></div>
+    <div id="pendBar" class="pend"><img id="pendImg" alt=""><span>Imagem pronta. Escreva uma legenda, se quiser, e envie.</span><button id="pendX" aria-label="Remover imagem">✕</button></div>
     <div id="upStatus" class="up" role="status"></div>
     <div class="box">
       <button id="attachBtn" class="icon-btn" aria-label="Enviar imagem"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 9"/></svg></button>
       <button id="emojiBtn" class="icon-btn" aria-label="Emojis"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button>
       <textarea id="text" rows="1" placeholder="Escreva uma mensagem…" maxlength="2000"></textarea>
+      <button id="alertBtn" class="icon-btn alert-btn" title="Pedir atenção" aria-label="Pedir atenção">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg>
+      </button>
       <button id="send" class="send" aria-label="Enviar" disabled>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
@@ -266,6 +311,11 @@ textarea::placeholder{color:var(--faint)}
   <div id="endErr" class="err" role="alert"></div>
   <button id="endYes" class="btn danger">Encerrar e apagar tudo</button>
   <button id="endNo" class="btn ghost">Cancelar</button>
+</div></div>
+<div id="members" class="overlay"><div class="modal">
+  <h2>Participantes</h2>
+  <div id="mlist" class="mlist"></div>
+  <button id="mClose" class="btn ghost">Fechar</button>
 </div></div>
 <div id="clearConfirm" class="overlay"><div class="modal">
   <h2>Limpar o chat?</h2>
@@ -296,7 +346,7 @@ textarea::placeholder{color:var(--faint)}
 <script>window.fbReady = new Promise(r => { window.fbResolve = r; });</script>
 <script>
 const $ = id => document.getElementById(id);
-const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*?+-', LEN = 7, DAY = 864e5, ITER = 310000, MAXIMG = 165 * 1024;
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*?+-', LEN = 7, DAY = 864e5, ITER = 310000, MAXIMG = 450 * 1024, GIFMAX = 600 * 1024;
 const enc = new TextEncoder(), dec = new TextDecoder();
 const rnd = n => crypto.getRandomValues(new Uint8Array(n));
 const hex = u => [...u].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -305,15 +355,45 @@ const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const sha = async s => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s))));
 let me = hex(rnd(8));
 let db = null, user = null, code = '', roomId = '', key = null, username = '';
-let hb = null, cnt = null, joined = false, mem = [];
+let pending = null, pendUrl = null, replyTo = null;
+let hb = null, cnt = null, joined = false, mem = [], names = {}, ownerMid = null, lastList = [], readKey = '', lastReadSent = 0, alertPending = false, favKey = '';
 let isOwner = false, ended = false, seen = false, unsubs = [], urls = {}, tick = 0;
 const TITLE = document.title; let unread = 0, seenIds = null;
-const setTitle = () => { document.title = (unread ? '(' + unread + ') ' : '') + TITLE; };
+const setTitle = () => { document.title = (alertPending && away() ? '(!) ' : '') + (unread ? '(' + unread + ') ' : '') + TITLE; drawFavicon(); };
+const EYE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+function drawFavicon() {
+  try {
+    const key = alertPending + ':' + unread; if (key === favKey) return; favKey = key;
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 64, 64);
+    g.addColorStop(0, alertPending ? '#ff5468' : '#8b9cff'); g.addColorStop(1, alertPending ? '#d92c46' : '#b79cff');
+    x.fillStyle = g; x.beginPath(); x.roundRect(2, 2, 60, 60, 16); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.roundRect(14, 16, 36, 25, 8); x.fill();
+    x.beginPath(); x.moveTo(22, 40); x.lineTo(20, 50); x.lineTo(32, 40); x.fill();
+    if (unread > 0) {
+      x.fillStyle = '#ff3b4e'; x.beginPath(); x.arc(46, 18, 17, 0, 7); x.fill();
+      x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke();
+      x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = 'bold ' + (unread > 99 ? 15 : unread > 9 ? 20 : 25) + 'px sans-serif';
+      x.fillText(unread > 99 ? '99+' : String(unread), 46, 19);
+    }
+    $('fav').href = c.toDataURL('image/png');
+  } catch {}
+}
+function markRead() {
+  if (!joined || ended || away() || !lastList.length) return;
+  const nw = lastList[lastList.length - 1].ts; if (nw <= lastReadSent) return; lastReadSent = nw;
+  try { db.doc(base() + '/members/' + me).update({ lastRead: nw }).catch(() => {}); } catch {}
+}
+function updateIndicators() {
+  alertPending = lastList.some(m => m.alert && Date.now() - m.ts < 3600000 && !mem.some(x => x.id !== m.cid && (x.lastRead || 0) >= m.ts));
+  setTitle();
+}
 const away = () => document.hidden || !document.hasFocus();
 let stickBottom = true;
 const toBottom = () => { const b = $('msgs'); b.scrollTop = b.scrollHeight; setTimeout(() => { b.scrollTop = b.scrollHeight; }, 150); };
 $('msgs').addEventListener('scroll', () => { const b = $('msgs'); stickBottom = b.scrollHeight - b.scrollTop - b.clientHeight < 150; });
-const seenNow = () => { if (!away()) { const had = unread > 0; unread = 0; setTitle(); if (had || stickBottom) toBottom(); } };
+const seenNow = () => { if (!away()) { const had = unread > 0; unread = 0; setTitle(); if (had || stickBottom) toBottom(); markRead(); updateIndicators(); } };
 addEventListener('focus', seenNow); document.addEventListener('visibilitychange', seenNow);
 function notify(list) {
   if (!seenIds) { seenIds = new Set(list.map(m => m.id)); return; }
@@ -397,7 +477,7 @@ $('create').onclick = () => busy($('create'), 'Criando…', async () => {
 
 /* ---------- Popup ---------- */
 function openChat(c, isNew) {
-  code = c; ended = false; seen = false; unread = 0; seenIds = null; lastTouch = 0; setTitle();
+  code = c; ended = false; seen = false; unread = 0; seenIds = null; lastTouch = 0; lastReadSent = 0; readKey = ''; lastList = []; names = {}; alertPending = false; setTitle();
   $('chipCode').textContent = c;
   $('pass').textContent = c;
   $('pass').style.display = $('copied').style.display = isNew ? '' : 'none';
@@ -437,22 +517,43 @@ addEventListener('pagehide', () => {
   if (ended || !joined) return;
   try { db.doc(base() + '/members/' + me).update({ lastSeen: 0 }).catch(() => {}); } catch {}
 });
+function renderMembers() {
+  const box = $('mlist'); box.textContent = ''; const now = Date.now();
+  const on = m => now - (m.lastSeen || 0) < ONLINE;
+  [...mem].sort((a, b) => (on(b) - on(a)) || (names[a.id] || '').localeCompare(names[b.id] || '')).forEach(m => {
+    const r = document.createElement('div'); r.className = 'mrow';
+    const d = document.createElement('span'); d.className = 'mdot' + (on(m) ? ' on' : '');
+    const n = document.createElement('span'); n.className = 'mname'; n.textContent = names[m.id] || '…';
+    r.append(d, n);
+    for (const [ok, label] of [[m.id === me, 'você'], [m.id === ownerMid, 'criador']]) if (ok) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = label; r.appendChild(t); }
+    box.appendChild(r);
+  });
+}
+$('count').title = 'Ver participantes';
+$('count').onclick = () => { renderMembers(); $('members').classList.add('on'); };
+$('mClose').onclick = () => $('members').classList.remove('on');
 async function startChat() {
   seen = false;
   let uid = null; try { uid = user ? await user.id() : null; } catch {}
   if (!uid) { try { uid = localStorage.getItem('mid'); if (!uid) { uid = hex(rnd(8)); localStorage.setItem('mid', uid); } } catch {} }
   if (uid) me = (await sha('m:' + uid)).slice(0, 16);
   joined = true;
+  try { const rd = await db.doc(base()).get(); const ou = rd.exists && rd.data().ownerUid; ownerMid = ou ? (await sha('m:' + ou)).slice(0, 16) : null; } catch {}
   try { const m = await seal({ name: username }); m.ts = Date.now(); m.lastSeen = Date.now(); await db.doc(base() + '/members/' + me).set(m); } catch {}
-  hb = setInterval(beat, 15000); cnt = setInterval(showCount, 10000);
+  hb = setInterval(beat, 15000); cnt = setInterval(() => { showCount(); if ($('members').classList.contains('on')) renderMembers(); }, 10000);
   unsubs.push(db.doc(base()).onSnapshot(s => {
     if (s.exists) { seen = true; return; }
     if (seen && !ended) finish(isOwner ? 'Chat encerrado' : 'Chat encerrado pelo criador', isOwner ? 'Todas as mensagens, participantes e imagens foram apagados.' : 'Todas as mensagens e arquivos desta conversa foram apagados.');
   }, () => {}));
-  unsubs.push(db.collection(base() + '/members').onSnapshot(s => {
+  unsubs.push(db.collection(base() + '/members').onSnapshot(async s => {
     mem = s.docs.map(d => ({ id: d.id, ...d.data() })); showCount();
     const mine = mem.find(m => m.id === me);
     if (mine && !(mine.lastSeen > 0)) beat();
+    await Promise.all(mem.map(async m => { if (!names[m.id]) { const p = await open(m); if (p) names[m.id] = p.name; } }));
+    renderMembers();
+    const k = mem.map(m => m.id + ':' + (m.lastRead || 0)).join('|');
+    if (k !== readKey) { readKey = k; if (lastList.length) render(lastList); }
+    updateIndicators();
   }, () => {}));
   unsubs.push(db.collection(base() + '/messages').orderBy('ts', 'desc').limit(200).onSnapshot(async snap => {
     const t = ++tick;
@@ -461,16 +562,16 @@ async function startChat() {
   }, () => {}));
 }
 
-async function imgUrl(fid) {
+async function imgUrl(fid, mime) {
   if (urls[fid]) return urls[fid];
   const s = await db.doc(base() + '/files/' + fid).get();
   if (!s.exists) return null;
   const u8 = await openBytes(s.data());
-  return u8 ? (urls[fid] = URL.createObjectURL(new Blob([u8], { type: 'image/jpeg' }))) : null;
+  return u8 ? (urls[fid] = URL.createObjectURL(new Blob([u8], { type: mime === 'image/gif' ? 'image/gif' : 'image/jpeg' }))) : null;
 }
 
 function render(list) {
-  notify(list);
+  notify(list); lastList = list;
   const box = $('msgs');
   const near = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
   box.textContent = '';
@@ -484,22 +585,49 @@ function render(list) {
     const w = document.createElement('div'); w.className = 'm' + (mine ? ' me' : '') + (first ? ' first' : '');
     if (first && !mine) { const n = document.createElement('div'); n.className = 'who'; n.textContent = m.name; w.appendChild(n); }
     const b = document.createElement('div'); b.className = 'bub';
+    if (m.reply && typeof m.reply.id === 'string') {
+      const q = document.createElement('div'); q.className = 'quote';
+      const qn = document.createElement('b'); qn.textContent = m.reply.cid === me ? 'Você' : String(m.reply.name || '').slice(0, 40);
+      const qt = document.createElement('span'); qt.textContent = String(m.reply.text || '').slice(0, 120);
+      q.append(qn, qt);
+      q.onclick = () => {
+        const el = document.querySelector('[data-mid="' + m.reply.id.replace(/[^\w-]/g, '') + '"]');
+        if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1300); }
+      };
+      b.appendChild(q);
+    }
     if (typeof m.img === 'string' && /^[0-9a-f]{16}$/.test(m.img)) {
       b.classList.add('media');
       const im = document.createElement('img'); im.className = 'pic'; im.alt = 'Imagem enviada';
       im.style.minWidth = '160px'; im.style.minHeight = '120px';
       im.onload = () => { im.style.minWidth = im.style.minHeight = ''; if (stick) box.scrollTop = box.scrollHeight; };
       im.onclick = () => { if (im.src) { $('lbImg').src = im.src; $('lightbox').classList.add('on'); } };
-      imgUrl(m.img).then(u => { if (u) im.src = u; }).catch(() => {});
+      imgUrl(m.img, m.mime).then(u => { if (u) im.src = u; }).catch(() => {});
       b.appendChild(im);
     }
+    if (typeof m.sticker === 'string' && STICKERS.includes(m.sticker)) {
+      b.classList.add('sticker');
+      const si = document.createElement('img'); si.className = 'stk-img'; si.alt = 'Figurinha'; si.src = 'stickers/' + m.sticker + '.gif';
+      si.onload = () => { if (stick) box.scrollTop = box.scrollHeight; }; b.appendChild(si);
+    }
+    if (m.alert) { b.classList.add('alert'); const tx = document.createElement('span'); tx.textContent = '❗ ' + (mine ? 'Você pediu atenção' : m.name + ' pediu atenção'); b.appendChild(tx); }
     if (m.text) { const tx = document.createElement('span'); tx.textContent = m.text; b.appendChild(tx); }
     const t = document.createElement('span'); t.className = 'meta';
-    t.textContent = new Date(m.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); b.appendChild(t);
-    w.appendChild(b);
+    t.textContent = new Date(m.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    if (mine) {
+      const seenBy = mem.filter(x => x.id !== me && (x.lastRead || 0) >= m.ts);
+      if (seenBy.length) { const e = document.createElement('span'); e.className = 'eye'; e.innerHTML = EYE; e.title = 'Visto por ' + seenBy.map(x => names[x.id] || '…').join(', '); t.appendChild(e); }
+    }
+    b.appendChild(t);
+    w.appendChild(b); w.dataset.mid = m.id;
+    const rb = document.createElement('button'); rb.className = 'rbtn'; rb.title = 'Responder'; rb.textContent = '↩'; rb.onclick = () => startReply(m); w.appendChild(rb);
+    let sx = 0, sy = 0;
+    w.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    w.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (t.clientX - sx > 70 && Math.abs(t.clientY - sy) < 35) startReply(m); });
     box.appendChild(w); prev = m.cid;
   }
   if (stick) box.scrollTop = box.scrollHeight;
+  markRead(); updateIndicators();
 }
 
 let lastTouch = 0;
@@ -509,19 +637,58 @@ async function touchRoom() {
 }
 async function sendPayload(p) {
   if (ended) return;
-  const rec = await seal({ cid: me, name: username, ...p }); rec.ts = Date.now();
+  const rp = replyTo && !p.alert ? { reply: replyTo } : {};
+  const rec = await seal({ cid: me, name: username, ...rp, ...p }); rec.ts = Date.now();
   await db.collection(base() + '/messages').add(rec);
+  if (rp.reply) clearReply();
   touchRoom();
 }
+$('alertBtn').onclick = async () => {
+  if (ended || !db) return;
+  const last = [...lastList].reverse().find(m => m.alert && m.cid === me);
+  const left = last ? 180000 - (Date.now() - last.ts) : 0;
+  if (left > 0) {
+    const sec = Math.ceil(left / 1000), st = $('upStatus');
+    st.textContent = 'Você poderá pedir atenção de novo em ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') + '.';
+    st.classList.add('on'); setTimeout(() => st.classList.remove('on'), 3000); return;
+  }
+  try { await sendPayload({ alert: true }); } catch {}
+};
 const ta = $('text');
 ta.addEventListener('input', () => {
   ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px';
-  $('send').disabled = !ta.value.trim();
+  $('send').disabled = !ta.value.trim() && !pending;
 });
 ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('send').click(); } });
+ta.addEventListener('paste', e => {
+  const cd = e.clipboardData; if (!cd) return;
+  let f = [...(cd.files || [])].find(x => x.type.startsWith('image/'));
+  if (!f) { const it = [...(cd.items || [])].find(i => i.kind === 'file' && i.type.startsWith('image/')); f = it && it.getAsFile(); }
+  if (f) { e.preventDefault(); setPending(f); }
+});
+function setPending(f) {
+  if (!f || !f.type.startsWith('image/')) return;
+  clearPending(true); pending = f; pendUrl = URL.createObjectURL(f);
+  $('pendImg').src = pendUrl; $('pendBar').classList.add('on');
+  ta.dispatchEvent(new Event('input')); ta.focus();
+}
+function clearPending(quiet) {
+  pending = null; if (pendUrl) URL.revokeObjectURL(pendUrl); pendUrl = null;
+  $('pendBar').classList.remove('on'); if (!quiet) ta.dispatchEvent(new Event('input'));
+}
+$('pendX').onclick = () => clearPending();
+const snippet = m => (m.alert ? '❗ Pedido de atenção' : m.sticker ? '🏷️ Figurinha' : m.img ? '📷 ' + (m.text || 'Imagem') : (m.text || '')).slice(0, 120);
+function startReply(m) {
+  replyTo = { id: m.id, cid: m.cid, name: m.name, text: snippet(m) };
+  $('rbName').textContent = m.cid === me ? 'Você' : m.name; $('rbText').textContent = replyTo.text;
+  $('replyBar').classList.add('on'); ta.focus();
+}
+function clearReply() { replyTo = null; $('replyBar').classList.remove('on'); }
+$('rbX').onclick = clearReply;
 $('send').onclick = async () => {
-  const text = ta.value.trim(); if (!text || !db || ended) return;
+  const text = ta.value.trim(); if ((!text && !pending) || !db || ended) return;
   ta.value = ''; ta.style.height = 'auto'; $('send').disabled = true;
+  if (pending) { const f = pending; clearPending(true); await sendImage(f, text); return; }
   try { await sendPayload({ text }); } catch { ta.value = text; $('send').disabled = false; }
 };
 
@@ -540,8 +707,8 @@ async function wipeRoom() {
   await db.doc(r).delete();
 }
 function finish(title, msg) {
-  unread = 0; seenIds = null; setTitle();
-  clearInterval(hb); clearInterval(cnt); joined = false; mem = [];
+  unread = 0; seenIds = null; alertPending = false; setTitle();
+  clearInterval(hb); clearInterval(cnt); joined = false; mem = []; clearReply(); clearPending(true);
   ended = true; unsubs.forEach(u => { try { u(); } catch {} }); unsubs = [];
   Object.values(urls).forEach(u => URL.revokeObjectURL(u)); urls = {};
   try { localStorage.removeItem('owner:' + roomId); } catch {}
@@ -595,12 +762,23 @@ const EMOJI = {
 };
 const touch = matchMedia('(pointer: coarse)').matches;
 const closePanels = () => { $('emojiPanel').classList.remove('on'); $('attachMenu').classList.remove('on'); };
+const STICKERS = ['amor1', 'amor2', 'amor3'];
 function showEmoji(tab) {
   $('etabs').textContent = ''; $('egrid').textContent = '';
-  Object.keys(EMOJI).forEach(k => {
-    const t = document.createElement('button'); t.textContent = k; t.className = k === tab ? 'on' : '';
+  [...Object.keys(EMOJI), 'stk'].forEach(k => {
+    const t = document.createElement('button'); t.textContent = k === 'stk' ? '🏷️' : k; t.title = k === 'stk' ? 'Figurinhas' : ''; t.className = k === tab ? 'on' : '';
     t.onclick = e => { e.stopPropagation(); showEmoji(k); }; $('etabs').appendChild(t);
   });
+  $('egrid').classList.toggle('stk', tab === 'stk');
+  if (tab === 'stk') {
+    STICKERS.forEach(id => {
+      const b = document.createElement('button'), im = document.createElement('img');
+      im.src = 'stickers/' + id + '.gif'; im.alt = 'Figurinha'; b.appendChild(im);
+      b.onclick = async e => { e.stopPropagation(); closePanels(); try { await sendPayload({ sticker: id }); } catch {} };
+      $('egrid').appendChild(b);
+    });
+    return;
+  }
   EMOJI[tab].split(' ').forEach(em => {
     const b = document.createElement('button'); b.textContent = em;
     b.onclick = e => {
@@ -626,7 +804,7 @@ $('attachBtn').onclick = e => {
 $('pickGallery').onclick = () => { closePanels(); $('fileGallery').click(); };
 $('pickCamera').onclick = () => { closePanels(); $('fileCamera').click(); };
 ['fileGallery', 'fileCamera'].forEach(id => $(id).addEventListener('change', e => {
-  const f = e.target.files[0]; e.target.value = ''; if (f) sendImage(f);
+  const f = e.target.files[0]; e.target.value = ''; if (f) setPending(f);
 }));
 $('lightbox').onclick = () => $('lightbox').classList.remove('on');
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('lightbox').classList.remove('on'); closePanels(); } });
@@ -636,7 +814,7 @@ async function shrink(file) {
   for (const max of [1280, 1024, 800, 640, 480]) {
     const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(bmp, 0, 0, c.width, c.height);
     for (const q of [0.72, 0.55, 0.4]) {
       const b = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
       if (b && b.size <= MAXIMG) return new Uint8Array(await b.arrayBuffer());
@@ -644,19 +822,23 @@ async function shrink(file) {
   }
   throw new Error('big');
 }
-async function sendImage(file) {
+async function sendImage(file, caption) {
   if (!file.type.startsWith('image/') || !db || ended) return;
   const st = $('upStatus'); st.textContent = 'Criptografando e enviando…'; st.classList.add('on');
   try {
-    const u8 = await shrink(file), fid = hex(rnd(8));
+    let u8, mime = 'image/jpeg', note = '';
+    if (file.type === 'image/gif' && file.size <= GIFMAX) { u8 = new Uint8Array(await file.arrayBuffer()); mime = 'image/gif'; }
+    else { if (file.type === 'image/gif') note = 'GIF grande demais: enviado sem animação.'; u8 = await shrink(file); }
+    const fid = hex(rnd(8));
     await db.doc(base() + '/files/' + fid).set(await sealBytes(u8));
-    await sendPayload({ img: fid });
-    st.classList.remove('on');
+    await sendPayload({ img: fid, mime, ...(caption ? { text: caption } : {}) });
+    if (note) { st.textContent = note; setTimeout(() => st.classList.remove('on'), 3500); } else st.classList.remove('on');
   } catch {
     st.textContent = 'Não foi possível enviar a imagem.';
     setTimeout(() => st.classList.remove('on'), 3500);
   }
 }
+setTitle();
 </script>
 <script src="firebase-app-compat.js" onerror="(window.fbMissing=window.fbMissing||[]).push('firebase-app-compat.js')"></script>
 <script src="firebase-auth-compat.js" onerror="(window.fbMissing=window.fbMissing||[]).push('firebase-auth-compat.js')"></script>
